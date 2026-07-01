@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelPro</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .hide { display: none !important; }
+        
+        .hero-bg {
+            background-image: url('file:///C:/Users/Amran/.gemini/antigravity/brain/7051c3f0-dc5d-4132-a87f-1add79c2548b/alpine_chalet_1782898789517.png');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .nav-active { color: #3730a3; font-weight: 600; }
+        .nav-inactive { color: #64748b; }
+        .nav-inactive:hover { color: #3730a3; }
+        
+        .tab-active { color: #4f46e5; border-bottom: 2px solid #4f46e5; }
+        .tab-inactive { color: #64748b; border-bottom: 2px solid transparent; }
+        .tab-inactive:hover { color: #1e1b4b; }
+        
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex flex-col overflow-hidden">
+
+    <!-- Navbar -->
+    <header id="main-nav" class="bg-white border-b border-slate-100 flex items-center justify-between px-6 py-4 flex-shrink-0 z-50 shadow-sm hide">
+        <div class="flex items-center gap-8">
+            <div class="flex items-center gap-2 text-indigo-700 cursor-pointer" onclick="navigate('home')">
+                <i data-lucide="plane" class="w-6 h-6 fill-indigo-700"></i>
+                <span class="text-xl font-display font-extrabold tracking-tight">TravelPro</span>
+            </div>
+            <nav class="hidden md:flex items-center gap-6 text-sm ml-4">
+                <a href="#" onclick="navigate('home')" id="nav-home" class="nav-active transition">Home</a>
+                <a href="#" onclick="navigate('tours')" id="nav-tours" class="nav-inactive transition">Tours</a>
+                <a href="#" onclick="navigate('bookings')" id="nav-bookings" class="nav-inactive transition flex items-center gap-1">
+                    Bookings <span id="booking-badge" class="bg-indigo-100 text-indigo-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full hide">0</span>
+                </a>
+                <a href="#" onclick="navigate('feedback')" id="nav-feedback" class="nav-inactive transition">Feedback</a>
+            </nav>
+        </div>
+        <div class="flex items-center gap-4">
+            <button class="p-2 text-slate-400 hover:text-slate-600 transition"><i data-lucide="search" class="w-5 h-5"></i></button>
+            <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('profile')">
+                <div class="w-9 h-9 rounded-full bg-indigo-100 border-2 border-white shadow-sm flex items-center justify-center text-indigo-600 font-bold overflow-hidden">
+                    <span id="user-avatar-initials">U</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Auth Section -->
+    <div id="auth-section" class="flex-1 overflow-y-auto bg-slate-50 flex flex-col items-center justify-center p-6 fade-in">
+        <div class="mb-8 text-center">
+            <div class="inline-flex items-center gap-2 text-indigo-700 mb-2">
+                <i data-lucide="plane" class="w-10 h-10 fill-indigo-700"></i>
+            </div>
+            <h1 class="text-3xl font-display font-extrabold text-slate-900">TravelPro</h1>
+            <p class="text-slate-500 mt-2">Your premium gateway to the world.</p>
+        </div>
+        
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-100 w-full max-w-md overflow-hidden">
+            <div class="flex border-b border-slate-100">
+                <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="flex-1 py-4 text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 transition cursor-pointer">Sign In</button>
+                <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="flex-1 py-4 text-sm font-bold text-slate-500 border-b-2 border-transparent hover:text-slate-800 transition cursor-pointer">Create Account</button>
+            </div>
+            
+            <form id="login-form" class="p-8 space-y-5" onsubmit="loginUser(event)">
+                <div id="login-error" class="hide bg-red-50 text-red-600 text-xs p-3 rounded-lg border border-red-200"></div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Email Address</label>
+                    <input type="email" id="login-email" required class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Password</label>
+                    <input type="password" id="login-password" required class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                </div>
+                <button type="submit" id="login-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-indigo-200 transition mt-2">Sign In</button>
+            </form>
+
+            <form id="register-form" class="p-8 space-y-4 hide" onsubmit="registerUser(event)">
+                <div id="register-error" class="hide bg-red-50 text-red-600 text-xs p-3 rounded-lg border border-red-200"></div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">First Name</label>
+                        <input type="text" id="reg-fname" required class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Last Name</label>
+                        <input type="text" id="reg-lname" required class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Email</label>
+                    <input type="email" id="reg-email" required class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Phone Number</label>
+                    <input type="text" id="reg-phone" required class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Password</label>
+                    <input type="password" id="reg-password" required class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <button type="submit" id="reg-btn" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl shadow-lg transition mt-2">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Container (App Area) -->
+    <div id="app-container" class="flex-1 overflow-y-auto hide relative">
+        
+        <!-- ======================= HOME VIEW ======================= -->
+        <main id="view-home" class="pb-16 hide fade-in">
+            <!-- Hero -->
+            <div class="px-4 md:px-6 pt-6">
+                <div class="hero-bg rounded-3xl h-[400px] relative overflow-hidden flex items-end">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/40 to-transparent"></div>
+                    <div class="relative z-10 p-10 w-full md:w-2/3">
+                        <h1 class="text-4xl md:text-5xl font-display font-bold text-white leading-tight">Find your next adventure</h1>
+                        <p class="text-slate-300 mt-3 text-lg">Curated premium experiences across the globe, from hidden mountain retreats to bustling metropolitan escapes.</p>
+                    </div>
+                </div>
+                
+                <!-- Search Bar -->
+                <div class="max-w-4xl mx-auto -mt-8 relative z-20 px-4">
+                    <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-2 flex flex-col md:flex-row gap-2">
+                        <div class="flex-1 flex items-center px-4 py-3 border-r border-slate-100">
+                            <i data-lucide="map-pin" class="w-5 h-5 text-indigo-600 mr-3"></i>
+                            <input type="text" placeholder="Where are you going?" class="w-full outline-none text-slate-800 font-medium placeholder:font-normal">
+                        </div>
+                        <div class="flex-1 flex items-center px-4 py-3 border-r border-slate-100">
+                            <i data-lucide="calendar" class="w-5 h-5 text-indigo-600 mr-3"></i>
+                            <input type="text" placeholder="When?" class="w-full outline-none text-slate-800 font-medium placeholder:font-normal">
+                        </div>
+                        <button class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-8 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer">
+                            <i data-lucide="search" class="w-4 h-4"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="max-w-7xl mx-auto px-6 mt-12 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap gap-3">
+                    <button class="bg-emerald-300/80 text-emerald-950 font-medium px-5 py-2.5 rounded-full text-sm flex items-center gap-2 border border-emerald-400">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> All Tours
+                    </button>
+                    <button class="bg-indigo-50 text-indigo-900 font-medium px-5 py-2.5 rounded-full text-sm flex items-center gap-2 hover:bg-indigo-100 transition">
+                        <i data-lucide="umbrella" class="w-4 h-4"></i> Beach
+                    </button>
+                    <button class="bg-slate-100 text-slate-700 font-medium px-5 py-2.5 rounded-full text-sm flex items-center gap-2 hover:bg-slate-200 transition">
+                        <i data-lucide="mountain" class="w-4 h-4"></i> Mountain
+                    </button>
+                    <button class="bg-slate-100 text-slate-700 font-medium px-5 py-2.5 rounded-full text-sm flex items-center gap-2 hover:bg-slate-200 transition">
+                        <i data-lucide="building-2" class="w-4 h-4"></i> City
+                    </button>
+                </div>
+                <div class="flex items-center gap-2 text-sm text-slate-500 font-medium">
+                    Sort by: <span class="text-indigo-600 font-semibold cursor-pointer">Recommended</span> <i data-lucide="chevron-down" class="w-4 h-4 text-indigo-600"></i>
+                </div>
+            </div>
+
+            <!-- Tours Grid -->
+            <div class="max-w-7xl mx-auto px-6 mt-8">
+                <div id="tours-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Dynamic Tour Cards -->
+                </div>
+            </div>
+        </main>
+
+
+        <!-- ======================= BOOKINGS VIEW ======================= -->
+        <main id="view-bookings" class="max-w-6xl mx-auto px-6 pt-10 pb-16 hide fade-in">
+            <h1 class="text-3xl font-display font-extrabold text-slate-900">My Bookings</h1>
+            <p class="text-slate-500 mt-2 mb-8">Manage your upcoming adventures and past trip history.</p>
+            
+            <div class="flex gap-4 border-b border-slate-200 mb-8">
+                <button id="tab-active" onclick="switchBookingTab('active')" class="py-3 px-2 tab-active text-sm font-medium transition cursor-pointer">Active Tours</button>
+                <button id="tab-past" onclick="switchBookingTab('past')" class="py-3 px-2 tab-inactive text-sm font-medium transition cursor-pointer">Past Trips</button>
+                <button id="tab-cancelled" onclick="switchBookingTab('cancelled')" class="py-3 px-2 tab-inactive text-sm font-medium transition cursor-pointer">Cancelled</button>
+            </div>
+            
+            <div id="bookings-list" class="space-y-6">
+                <!-- Dynamic Bookings -->
+            </div>
+        </main>
+
+
+        <!-- ======================= CHECKOUT VIEW ======================= -->
+        <main id="view-checkout" class="max-w-6xl mx-auto px-6 pt-8 pb-16 hide fade-in">
+            <button onclick="navigate('home')" class="flex items-center gap-2 text-sm text-indigo-600 font-medium hover:text-indigo-800 mb-6 transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Tours
+            </button>
+            <h1 class="text-2xl font-display font-extrabold text-slate-900 mb-8">Finalize Booking</h1>
+            
+            <div class="flex flex-col lg:flex-row gap-8 items-start">
+                
+                <!-- Left Form -->
+                <div class="flex-1 w-full space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2 mb-6 border-b border-slate-50 pb-4">
+                            <i data-lucide="user" class="w-5 h-5 text-indigo-600"></i> Traveler Details
+                        </h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+                                <input type="text" id="chk-name" class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
+                                <input type="email" id="chk-email" class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number</label>
+                                <input type="text" id="chk-phone" class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Country</label>
+                                <select id="chk-country" required onchange="onCountryChange(); updateCheckoutSummary();" class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 bg-white">
+                                    <option value="">Select country</option>
+                                    <option value="Turkey">Turkey</option>
+                                    <option value="UAE">UAE</option>
+                                    <option value="Somalia">Somalia</option>
+                                    <option value="Egypt">Egypt</option>
+                                    <option value="Kenya">Kenya</option>
+                                    <option value="France">France</option>
+                                    <option value="Japan">Japan</option>
+                                    <option value="Malaysia">Malaysia</option>
+                                    <option value="UK">United Kingdom (UK)</option>
+                                    <option value="South Africa">South Africa</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Region / Province</label>
+                                <select id="chk-region" required disabled onchange="updateCheckoutSummary()" class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 bg-white disabled:bg-slate-100">
+                                    <option value="">Select region/province</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Transportation Method</label>
+                                <select id="chk-transport" required onchange="updateCheckoutSummary()" class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 bg-white">
+                                    <option value="">Select transportation</option>
+                                    <option value="Car">Car</option>
+                                    <option value="Airplane">Airplane</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2 mb-6 border-b border-slate-50 pb-4">
+                            <i data-lucide="credit-card" class="w-5 h-5 text-indigo-600"></i> Payment Method
+                        </h2>
+                        
+                        <div class="space-y-3 mb-6">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Select Payment Method</label>
+                            <select id="payment-method" required class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 bg-white">
+                                <option value="">Choose payment method</option>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                                <option value="EVC Plus">EVC Plus</option>
+                                <option value="e-Dahab">e-Dahab</option>
+                                <option value="Premier Wallet">Premier Wallet</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Summary Panel -->
+                <div class="w-full lg:w-[400px]">
+                    <div class="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden sticky top-8">
+                        <div id="checkout-img" class="h-48 bg-slate-200 bg-cover bg-center"></div>
+                        <div class="p-6">
+                            <h3 id="checkout-title" class="text-lg font-bold text-slate-900 mb-2">Tour Name</h3>
+                            <div class="flex items-center text-slate-500 text-sm mb-6 pb-6 border-b border-slate-100">
+                                <i data-lucide="calendar" class="w-4 h-4 mr-2"></i> <span id="checkout-date">Loading...</span>
+                            </div>
+                            
+                            <div class="space-y-3 text-sm mb-6">
+                                <div class="flex justify-between text-slate-600">
+                                    <span>Base Price (1 Traveler)</span>
+                                    <span id="checkout-price" class="font-semibold text-slate-900">$0.00</span>
+                                </div>
+                                <div class="flex justify-between text-slate-600">
+                                    <span>Destination Fee</span>
+                                    <span id="checkout-destination-fee" class="font-semibold text-slate-900">$0.00</span>
+                                </div>
+                                <div class="flex justify-between text-slate-600">
+                                    <span>Transport Fee</span>
+                                    <span id="checkout-transport-fee" class="font-semibold text-slate-900">$0.00</span>
+                                </div>
+                                <div class="flex justify-between text-slate-600">
+                                    <span>Booking Fee</span>
+                                    <span class="font-semibold text-slate-900">$1.50</span>
+                                </div>
+                                <div class="flex justify-between text-emerald-600 font-medium">
+                                    <span>Discount (Autumn Sale)</span>
+                                    <span>-$15.00</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-between items-end border-t border-slate-100 pt-6 mb-6">
+                                <span class="text-slate-600 font-medium">Total Price</span>
+                                <span id="checkout-total" class="text-2xl font-bold text-indigo-700 font-display">$0.00</span>
+                            </div>
+                            
+                            <button onclick="submitBooking()" id="btn-confirm-pay" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-200 transition cursor-pointer flex items-center justify-center gap-2">
+                                Confirm & Pay
+                            </button>
+                            <p class="text-center text-[10px] text-slate-400 mt-4 flex items-center justify-center gap-1">
+                                <i data-lucide="shield-check" class="w-3 h-3"></i> Secure SSL encrypted transaction
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- ======================= PROFILE VIEW ======================= -->
+        <main id="view-profile" class="hide fade-in flex">
+            <!-- Sidebar -->
+            <div class="w-64 bg-slate-50 border-r border-slate-200 p-6 flex flex-col h-full sticky top-0 hidden lg:flex">
+                <div class="flex items-center gap-2 text-indigo-700 mb-10">
+                    <i data-lucide="plane" class="w-6 h-6 fill-indigo-700"></i>
+                    <span class="text-xl font-display font-extrabold tracking-tight">TravelPro</span>
+                </div>
+                
+                <nav class="space-y-2 flex-1">
+                    <a href="#" onclick="navigate('home')" class="flex items-center gap-3 px-4 py-3 bg-emerald-300/60 text-emerald-950 font-semibold rounded-xl">
+                        <i data-lucide="home" class="w-5 h-5"></i> Home
+                    </a>
+                    <a href="#" onclick="navigate('tours')" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-100 rounded-xl transition font-medium">
+                        <i data-lucide="compass" class="w-5 h-5"></i> Tours
+                    </a>
+                    <a href="#" onclick="navigate('bookings')" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-100 rounded-xl transition font-medium">
+                        <i data-lucide="ticket" class="w-5 h-5"></i> Bookings
+                    </a>
+                    <a href="#" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-100 rounded-xl transition font-medium">
+                        <i data-lucide="user" class="w-5 h-5"></i> Profile
+                    </a>
+                    <a href="#" onclick="navigate('feedback')" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-100 rounded-xl transition font-medium">
+                        <i data-lucide="message-square" class="w-5 h-5"></i> Feedback
+                    </a>
+                </nav>
+                
+                <div class="mt-auto border-t border-slate-200 pt-6">
+                    <div class="flex items-center gap-3 cursor-pointer hover:bg-slate-100 p-2 rounded-xl transition" onclick="logoutUser()">
+                        <div class="w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold">
+                            <span id="prof-initials">U</span>
+                        </div>
+                        <div>
+                            <p id="prof-name" class="font-bold text-sm text-slate-900">User Name</p>
+                            <p class="text-xs text-slate-500">Sign out</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dashboard Content -->
+            <div class="flex-1 p-6 lg:p-10">
+                <div class="max-w-5xl mx-auto">
+                    <div class="flex justify-between items-end mb-8">
+                        <div>
+                            <h1 id="prof-welcome" class="text-3xl font-display font-bold text-slate-900">Welcome back!</h1>
+                            <p class="text-slate-500 mt-1">You have <span id="prof-trip-count">0</span> upcoming adventures.</p>
+                        </div>
+                        <button onclick="navigate('home')" class="bg-indigo-700 hover:bg-indigo-800 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-md transition cursor-pointer">
+                            Plan New Trip
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
+                        <div class="lg:col-span-2 rounded-2xl h-64 bg-cover bg-center relative overflow-hidden flex items-end p-6" style="background-image: url('file:///C:/Users/Amran/.gemini/antigravity/brain/7051c3f0-dc5d-4132-a87f-1add79c2548b/alpine_chalet_1782898789517.png');">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 to-transparent"></div>
+                            <div class="relative z-10 w-full flex justify-between items-end">
+                                <div>
+                                    <span class="bg-emerald-400 text-emerald-950 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3 inline-block">Next Destination</span>
+                                    <h2 class="text-3xl font-display font-bold text-white">Zermatt, Switzerland</h2>
+                                    <p class="text-slate-300 mt-1">July 14 - July 22 • 8 Days</p>
+                                </div>
+                                <div class="bg-white/90 backdrop-blur rounded-xl p-3 text-center min-w-[100px]">
+                                    <p class="text-xs text-slate-500 font-semibold uppercase">Departure In</p>
+                                    <p class="text-2xl font-bold text-slate-900">12 Days</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-indigo-600 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+                            <div class="absolute -right-10 -top-10 w-40 h-40 bg-white opacity-5 rounded-full blur-2xl"></div>
+                            <p class="text-indigo-200 font-medium mb-2">Voyager Gold</p>
+                            <h3 class="text-4xl font-display font-bold mb-1">14,200</h3>
+                            <p class="text-indigo-200 text-sm mb-6">Available Points</p>
+                            
+                            <div class="w-full bg-indigo-900/50 rounded-full h-2 mb-2">
+                                <div class="bg-white h-2 rounded-full w-2/3"></div>
+                            </div>
+                            <p class="text-[10px] text-indigo-200 mb-6 leading-tight">Only 5,800 points until Platinum status. Earn 5x points on your next booking!</p>
+                            
+                            <button class="w-full bg-white text-indigo-700 font-bold py-3 rounded-xl text-sm transition hover:bg-indigo-50">Redeem Rewards</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ======================= FEEDBACK VIEW ======================= -->
+        <main id="view-feedback" class="max-w-4xl mx-auto px-6 pt-10 pb-16 hide fade-in">
+            <button onclick="navigate('profile')" class="flex items-center gap-2 text-sm text-indigo-600 font-medium hover:text-indigo-800 mb-6 transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Dashboard
+            </button>
+            <h1 class="text-3xl font-display font-extrabold text-slate-900">Share Your Experience</h1>
+            <p class="text-slate-500 mt-2 mb-8">Help us improve by sharing your feedback about your travel experience.</p>
+            
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
+                <form id="feedback-form" onsubmit="submitFeedback(event)" class="space-y-6">
+                    <div id="feedback-error" class="hide bg-red-50 text-red-600 text-sm p-4 rounded-xl border border-red-200"></div>
+                    <div id="feedback-success" class="hide bg-emerald-50 text-emerald-600 text-sm p-4 rounded-xl border border-emerald-200 flex items-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i> <span id="success-text">Thank you for your feedback!</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Select a Tour</label>
+                        <select id="feedback-tour" required class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 bg-white">
+                            <option value="">Choose a tour to review</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-3">Rating</label>
+                        <div class="flex gap-3">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="feedback-rating" value="5" required class="w-4 h-4">
+                                <span class="flex gap-1">
+                                    <i data-lucide="star" class="w-5 h-5 fill-yellow-400 text-yellow-400"></i>
+                                    <i data-lucide="star" class="w-5 h-5 fill-yellow-400 text-yellow-400"></i>
+                                    <i data-lucide="star" class="w-5 h-5 fill-yellow-400 text-yellow-400"></i>
+                                    <i data-lucide="star" class="w-5 h-5 fill-yellow-400 text-yellow-400"></i>
+                                    <i data-lucide="star" class="w-5 h-5 fill-yellow-400 text-yellow-400"></i>
+                                </span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="feedback-rating" value="4" class="w-4 h-4">
+                                <span class="flex gap-1">
+                                    <i data-lucide="star" class="w-5 h-5 fill-yellow-400 text-yellow-400"></i>
+                                    <i data-lucide="star" class="w-5 h-5 fill-yellow-400 text-yellow-400"></i>
+                                    <i data-lucide="star" class="w-5 h-5 fill-yellow-400 text-yellow-400"></i>
+                                    <i data-lucide="star" class="w-5 h-5 fill-yellow-400 text-yellow-400"></i>
+                                    <i data-lucide="star" class="w-5 h-5 text-slate-300"></i>
+                                </span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="feedback-rating" value="3" class="w-4 h-4">
+                                <span class="flex gap-1">
+                                    <i data-lucide="star" class="w-5 h-5 fill-yellow-400 text-yellow-400"></i>
+                                    <i data-lucide="star" class="w-5 h-5 fill-yellow-400 text-yellow-400"></i>
+                                    <i data-lucide="star" class="w-5 h-5 fill-yellow-400 text-yellow-400"></i>
+                                    <i data-lucide="star" class="w-5 h-5 text-slate-300"></i>
+                                    <i data-lucide="star" class="w-5 h-5 text-slate-300"></i>
+                                </span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="feedback-rating" value="2" class="w-4 h-4">
+                                <span class="flex gap-1">
+                                    <i data-lucide="star" class="w-5 h-5 fill-yellow-400 text-yellow-400"></i>
+                                    <i data-lucide="star" class="w-5 h-5 fill-yellow-400 text-yellow-400"></i>
+                                    <i data-lucide="star" class="w-5 h-5 text-slate-300"></i>
+                                    <i data-lucide="star" class="w-5 h-5 text-slate-300"></i>
+                                    <i data-lucide="star" class="w-5 h-5 text-slate-300"></i>
+                                </span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="feedback-rating" value="1" class="w-4 h-4">
+                                <span class="flex gap-1">
+                                    <i data-lucide="star" class="w-5 h-5 fill-yellow-400 text-yellow-400"></i>
+                                    <i data-lucide="star" class="w-5 h-5 text-slate-300"></i>
+                                    <i data-lucide="star" class="w-5 h-5 text-slate-300"></i>
+                                    <i data-lucide="star" class="w-5 h-5 text-slate-300"></i>
+                                    <i data-lucide="star" class="w-5 h-5 text-slate-300"></i>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Your Feedback</label>
+                        <textarea id="feedback-text" required placeholder="Share your thoughts about your travel experience... (minimum 10 characters)" rows="6" class="w-full p-4 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+                        <p class="text-xs text-slate-500 mt-1">Be honest and constructive to help us serve you better.</p>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-indigo-200 transition cursor-pointer flex items-center justify-center gap-2">
+                            <i data-lucide="send" class="w-5 h-5"></i> Submit Feedback
+                        </button>
+                        <button type="reset" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl transition cursor-pointer">Clear</button>
+                    </div>
+                </form>
+
+                <div class="mt-12 border-t border-slate-200 pt-8">
+                    <h2 class="text-xl font-bold text-slate-900 mb-6">Recent Feedback</h2>
+                    <div id="feedback-list" class="space-y-4">
+                        <p class="text-slate-500 text-center py-8">No feedback yet.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ======================= TICKET MODAL ======================= -->
+    <div id="ticket-modal" class="fixed inset-0 z-[100] hide flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 fade-in">
+        <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden relative">
+            <div class="bg-indigo-600 p-6 text-white text-center relative overflow-hidden">
+                <button onclick="closeTicketModal()" class="absolute top-4 right-4 z-50 text-white transition bg-white/20 hover:bg-white/30 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer shadow-sm border border-white/30">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+                <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                <h2 class="text-2xl font-display font-bold relative z-10 px-8" id="ticket-tour-name">Tour Name</h2>
+                <p class="text-indigo-200 text-sm mt-1 relative z-10" id="ticket-id">TRP-0000</p>
+                <span id="ticket-cancel-badge" class="hidden absolute top-4 left-4 z-20 inline-flex items-center gap-1 bg-rose-100 text-rose-700 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide shadow-sm">Cancelled</span>
+            </div>
+            <div class="p-6">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-4">
+                    <div>
+                        <p class="text-xs text-slate-500 font-semibold uppercase">Passenger</p>
+                        <p class="text-slate-900 font-bold" id="ticket-passenger">Name</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-slate-500 font-semibold uppercase">Travel Dates</p>
+                        <p class="text-slate-900 font-bold" id="ticket-dates">Dates</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                        <p class="text-xs text-slate-500 font-semibold uppercase mb-1 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i> Destination</p>
+                        <p class="text-slate-900 font-medium text-sm truncate" id="ticket-destination">Location</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                        <p class="text-xs text-slate-500 font-semibold uppercase mb-1 flex items-center gap-1"><i data-lucide="car" class="w-3 h-3"></i> Transport</p>
+                        <p class="text-slate-900 font-medium text-sm truncate" id="ticket-transport">Type</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                        <p class="text-xs text-slate-500 font-semibold uppercase mb-1 flex items-center gap-1"><i data-lucide="map" class="w-3 h-3"></i> Region / Province</p>
+                        <p class="text-slate-900 font-medium text-sm truncate" id="ticket-region">Region</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                        <p class="text-xs text-slate-500 font-semibold uppercase mb-1 flex items-center gap-1"><i data-lucide="users" class="w-3 h-3"></i> Travelers</p>
+                        <p class="text-slate-900 font-medium text-sm truncate" id="ticket-travelers">1 Adult</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                        <p class="text-xs text-slate-500 font-semibold uppercase mb-1 flex items-center gap-1"><i data-lucide="wallet" class="w-3 h-3"></i> Payment</p>
+                        <p class="text-slate-900 font-medium text-sm truncate" id="ticket-payment">Method</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                        <p class="text-xs text-slate-500 font-semibold uppercase mb-1 flex items-center gap-1"><i data-lucide="info" class="w-3 h-3"></i> Status</p>
+                        <p class="font-bold text-sm" id="ticket-status">STATUS</p>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between items-center bg-indigo-50 text-indigo-900 rounded-xl p-4 border border-indigo-100">
+                    <span class="font-semibold text-sm">Total Paid</span>
+                    <span class="font-display font-extrabold text-xl" id="ticket-amount">$0.00</span>
+                </div>
+            </div>
+            <div class="p-4 bg-slate-50 text-center border-t border-slate-100">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=TRAVELPRO" alt="QR Code" class="w-16 h-16 mx-auto mix-blend-multiply opacity-50 mb-2">
+                <p class="text-xs text-slate-400 font-medium">Scan for quick check-in</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let currentUser = null;
+        let activeTours = [];
+        let userBookings = [];
+        let selectedTourForCheckout = null;
+        let currentBookingTab = 'active';
+        let currentBookingPage = 1;
+        const BOOKINGS_PER_PAGE = 3;
+
+        // Image mapping helper based on destination/name keywords
+        function getTourImage(tourName) {
+            const name = tourName.toLowerCase();
+            if (name.includes('maldives') || name.includes('beach') || name.includes('mogadishu')) return "file:///C:/Users/Amran/.gemini/antigravity/brain/7051c3f0-dc5d-4132-a87f-1add79c2548b/maldives_luxury_1782898732416.png";
+            if (name.includes('tokyo') || name.includes('japan') || name.includes('city') || name.includes('london')) return "file:///C:/Users/Amran/.gemini/antigravity/brain/7051c3f0-dc5d-4132-a87f-1add79c2548b/tokyo_cyber_1782898767025.png";
+            if (name.includes('swiss') || name.includes('alpine') || name.includes('mountain') || name.includes('paris') || name.includes('istanbul')) return "file:///C:/Users/Amran/.gemini/antigravity/brain/7051c3f0-dc5d-4132-a87f-1add79c2548b/alpine_chalet_1782898789517.png";
+            if (name.includes('santorini') || name.includes('greece') || name.includes('dubai') || name.includes('kuala')) return "file:///C:/Users/Amran/.gemini/antigravity/brain/7051c3f0-dc5d-4132-a87f-1add79c2548b/santorini_sunset_1782898818643.png";
+            if (name.includes('egypt') || name.includes('safari') || name.includes('cape') || name.includes('nairobi') || name.includes('cairo')) return "file:///C:/Users/Amran/.gemini/antigravity/brain/7051c3f0-dc5d-4132-a87f-1add79c2548b/egyptian_wonders_1782898900518.png";
+            return "file:///C:/Users/Amran/.gemini/antigravity/brain/7051c3f0-dc5d-4132-a87f-1add79c2548b/alpine_chalet_1782898789517.png"; // Fallback
+        }
+
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        document.addEventListener("DOMContentLoaded", () => {
+            checkAuthStatus();
+        });
+
+        function checkAuthStatus() {
+            // Login bypassed as requested
+            currentUser = {
+                customer_id: 1,
+                first_name: "Admin",
+                last_name: "User",
+                email: "admin@travelpro.com",
+                phone: "25261123456"
+            };
+            startApp();
+        }
+
+        function startApp() {
+            document.getElementById('auth-section').classList.add('hide');
+            document.getElementById('app-container').classList.remove('hide');
+            document.getElementById('main-nav').classList.remove('hide');
+            
+            // Set User Details
+            const initials = (currentUser.first_name && currentUser.first_name[0] ? currentUser.first_name[0] : 'U') + (currentUser.last_name && currentUser.last_name[0] ? currentUser.last_name[0] : '').toUpperCase();
+            document.getElementById('user-avatar-initials').innerText = initials;
+            document.getElementById('prof-initials').innerText = initials;
+            document.getElementById('prof-name').innerText = `${currentUser.first_name} ${currentUser.last_name}`;
+            document.getElementById('prof-welcome').innerText = `Welcome back, ${currentUser.first_name}!`;
+            
+            navigate('home');
+            fetchTours();
+            fetchBookings();
+        }
+
+        function navigate(view) {
+            // Hide all views
+            ['home', 'bookings', 'checkout', 'profile', 'tours', 'feedback'].forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if(el) el.classList.add('hide');
+            });
+            
+            // Reset nav links
+            ['home', 'tours', 'bookings', 'feedback'].forEach(v => {
+                const el = document.getElementById(`nav-${v}`);
+                if(el) {
+                    el.className = "nav-inactive transition flex items-center gap-1";
+                }
+            });
+
+            // Handle virtual 'tours' routing to 'home'
+            let targetView = view;
+            if (view === 'tours') targetView = 'home';
+            
+            const viewEl = document.getElementById(`view-${targetView}`);
+            if(viewEl) viewEl.classList.remove('hide');
+            
+            // Load feedback tours when accessing feedback view
+            if (targetView === 'feedback') {
+                loadFeedbackTours();
+                renderFeedback();
+            }
+            
+            const navEl = document.getElementById(`nav-${view}`);
+            if(navEl) navEl.className = "nav-active transition flex items-center gap-1";
+        }
+
+        function switchAuthTab(tab) {
+            if (tab === 'login') {
+                document.getElementById('login-form').classList.remove('hide');
+                document.getElementById('register-form').classList.add('hide');
+                document.getElementById('tab-login').className = "flex-1 py-4 text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 transition cursor-pointer";
+                document.getElementById('tab-register').className = "flex-1 py-4 text-sm font-bold text-slate-500 border-b-2 border-transparent hover:text-slate-800 transition cursor-pointer";
+            } else {
+                document.getElementById('register-form').classList.remove('hide');
+                document.getElementById('login-form').classList.add('hide');
+                document.getElementById('tab-register').className = "flex-1 py-4 text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 transition cursor-pointer";
+                document.getElementById('tab-login').className = "flex-1 py-4 text-sm font-bold text-slate-500 border-b-2 border-transparent hover:text-slate-800 transition cursor-pointer";
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuthStatus();
+        });
+
+        async function loginUser(e) {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            btn.innerText = 'Signing In...';
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        email: document.getElementById('login-email').value, 
+                        password: document.getElementById('login-password').value 
+                    })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error);
+                
+                localStorage.setItem('travelUser', JSON.stringify(data.user));
+                currentUser = data.user;
+                startApp();
+            } catch (err) {
+                const errDiv = document.getElementById('login-error');
+                errDiv.innerText = err.message;
+                errDiv.classList.remove('hide');
+            } finally {
+                btn.innerText = 'Sign In';
+            }
+        }
+
+        async function registerUser(e) {
+            e.preventDefault();
+            const btn = document.getElementById('reg-btn');
+            btn.innerText = 'Creating...';
+            try {
+                const payload = {
+                    first_name: document.getElementById('reg-fname').value,
+                    last_name: document.getElementById('reg-lname').value,
+                    email: document.getElementById('reg-email').value,
+                    phone: document.getElementById('reg-phone').value,
+                    password: document.getElementById('reg-password').value
+                };
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Registration failed');
+
+                // Automatically log in after registration
+                const loginResponse = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: payload.email, password: payload.password })
+                });
+                const loginData = await loginResponse.json();
+                if (!loginResponse.ok) throw new Error(loginData.error || 'Login failed');
+
+                localStorage.setItem('travelUser', JSON.stringify(loginData.user));
+                currentUser = loginData.user;
+                startApp();
+            } catch (err) {
+                const errDiv = document.getElementById('register-error');
+                errDiv.innerText = err.message;
+                errDiv.classList.remove('hide');
+            } finally {
+                btn.innerText = 'Create Account';
+            }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('travelUser');
+            currentUser = null;
+            checkAuthStatus();
+        }
+
+        async function fetchTours() {
+            try {
+                let fetchedTours = [];
+                try {
+                    const res = await fetch(`${API_URL}/tours`);
+                    if (res.ok) fetchedTours = await res.json();
+                } catch(e) { console.error("API Error, using mock tours.", e); }
+
+                const sampleTours = [
+                    { tour_id: 1, tour_name: "Istanbul Grand Bazaar", destination: "Turkey", price: 899.00, available_seats: 12 },
+                    { tour_id: 2, tour_name: "Dubai Luxury Tour", destination: "UAE", price: 1550.00, available_seats: 8 },
+                    { tour_id: 3, tour_name: "Mogadishu Beach Resort", destination: "Somalia", price: 650.00, available_seats: 25 },
+                    { tour_id: 4, tour_name: "Egyptian Wonders Safari", destination: "Egypt", price: 1299.00, available_seats: 20 },
+                    { tour_id: 5, tour_name: "Nairobi Safari Adventure", destination: "Kenya", price: 1100.00, available_seats: 10 },
+                    { tour_id: 6, tour_name: "Paris Eiffel Experience", destination: "France", price: 2100.00, available_seats: 5 },
+                    { tour_id: 7, tour_name: "Tokyo Cyberpunk Tour", destination: "Japan", price: 1850.00, available_seats: 15 },
+                    { tour_id: 8, tour_name: "Kuala Lumpur City", destination: "Malaysia", price: 950.00, available_seats: 30 },
+                    { tour_id: 9, tour_name: "London Heritage Tour", destination: "UK", price: 1750.00, available_seats: 6 },
+                    { tour_id: 10, tour_name: "Cape Town Adventure", destination: "South Africa", price: 1300.00, available_seats: 18 }
+                ];
+                
+                activeTours = fetchedTours.length > 0 ? fetchedTours : sampleTours;
+                renderTours();
+            } catch(e) { console.error("Error fetching tours:", e); }
+        }
+
+        function renderTours() {
+            const grid = document.getElementById('tours-grid');
+            grid.innerHTML = '';
+            
+            // Group tours by destination (country)
+            const toursByCountry = {};
+            activeTours.forEach(tour => {
+                if (!toursByCountry[tour.destination]) {
+                    toursByCountry[tour.destination] = [];
+                }
+                toursByCountry[tour.destination].push(tour);
+            });
+            
+            // Display countries as collapsible cards
+            Object.entries(toursByCountry).forEach(([country, tours]) => {
+                const countryKey = `country-${country.replace(/\s+/g, '-')}`;
+                const firstTour = tours[0];
+                const img = getTourImage(firstTour.tour_name);
+                
+                grid.innerHTML += `
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-xl transition duration-300 cursor-pointer" onclick="toggleCountry('${countryKey}')">
+                        <div class="h-56 bg-slate-200 relative overflow-hidden bg-cover bg-center" style="background-image: url('${img}');">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-5">
+                                <h3 class="text-2xl font-bold text-white flex items-center justify-between">
+                                    ${country}
+                                    <i data-lucide="chevron-down" class="w-6 h-6 transition toggle-icon"></i>
+                                </h3>
+                                <p class="text-slate-200 text-sm mt-1">${tours.length} tour${tours.length > 1 ? 's' : ''} available</p>
+                            </div>
+                        </div>
+                        <div id="${countryKey}" class="hidden max-h-0 overflow-hidden transition-all duration-300">
+                            <div class="p-5 space-y-3 bg-slate-50">
+                                ${tours.map(tour => `
+                                    <div class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-indigo-300 hover:shadow-md transition cursor-pointer" onclick="openCheckout(${tour.tour_id}); event.stopPropagation();">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <h4 class="font-semibold text-slate-900 pr-2">${tour.tour_name}</h4>
+                                            <span class="font-bold text-indigo-600 whitespace-nowrap">$${tour.price.toFixed(2)}</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-xs text-slate-600">
+                                            <span class="flex items-center gap-1">
+                                                <i data-lucide="users" class="w-3 h-3"></i> ${tour.available_seats} seats
+                                            </span>
+                                            <span class="text-indigo-600 font-medium hover:underline">View Details →</span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            lucide.createIcons();
+        }
+        
+        function toggleCountry(countryKey) {
+            const element = document.getElementById(countryKey);
+            const parent = element.parentElement;
+            const icon = parent.querySelector('.toggle-icon');
+            
+            // Close all other countries
+            document.querySelectorAll('[id^="country-"]').forEach(el => {
+                if (el.id !== countryKey) {
+                    el.classList.add('hidden');
+                    el.style.maxHeight = '0px';
+                    el.parentElement.querySelector('.toggle-icon').style.transform = 'rotate(0deg)';
+                }
+            });
+            
+            // Toggle current country
+            element.classList.toggle('hidden');
+            if (element.classList.contains('hidden')) {
+                element.style.maxHeight = '0px';
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                element.style.maxHeight = element.scrollHeight + 'px';
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        const destinationRegions = {
+            Turkey: ['Istanbul', 'Ankara', 'İzmir', 'Antalya', 'Bursa', 'Konya', 'Adana', 'Gaziantep', 'Mersin', 'Trabzon'],
+            UAE: ['Abu Dhabi', 'Dubai', 'Sharjah', 'Ajman', 'Fujairah', 'Ras Al Khaimah', 'Umm Al Quwain'],
+            Somalia: ['Banaadir', 'Bari', 'Bay', 'Bakool', 'Gedo', 'Hiiraan', 'Galgaduud', 'Mudug', 'Nugaal', 'Shabeellaha Hoose'],
+            Egypt: ['Cairo', 'Giza', 'Alexandria', 'Aswan', 'Luxor', 'Suez', 'Ismailia', 'Minya', 'Sohag', 'Dakahlia'],
+            Kenya: ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Kiambu', 'Machakos', 'Garissa', 'Uasin Gishu', 'Kakamega', 'Nyeri'],
+            France: ['Île-de-France', 'Provence-Alpes-Côte d\'Azur', 'Normandy', 'Brittany', 'Occitanie', 'Grand Est', 'Hauts-de-France', 'Nouvelle-Aquitaine', 'Pays de la Loire', 'Centre-Val de Loire'],
+            Japan: ['Tokyo', 'Osaka', 'Kyoto', 'Hokkaido', 'Aichi', 'Fukuoka', 'Okinawa', 'Hiroshima', 'Miyagi', 'Kanagawa'],
+            Malaysia: ['Johor', 'Selangor', 'Sabah', 'Sarawak', 'Penang', 'Perak', 'Kedah', 'Pahang', 'Kelantan', 'Terengganu'],
+            UK: ['England', 'Scotland', 'Wales', 'Northern Ireland', 'Greater London', 'Greater Manchester', 'West Midlands', 'West Yorkshire', 'Kent', 'Essex'],
+            'South Africa': ['Gauteng', 'Western Cape', 'KwaZulu-Natal', 'Eastern Cape', 'Limpopo', 'Free State', 'Mpumalanga', 'North West', 'Northern Cape']
+        };
+
+        const countryPriceAdjustments = {
+            Turkey: 30,
+            UAE: 55,
+            Somalia: 15,
+            Egypt: 25,
+            Kenya: 35,
+            France: 95,
+            Japan: 120,
+            Malaysia: 45,
+            UK: 80,
+            'South Africa': 65
+        };
+
+        const transportPriceAdjustments = {
+            Car: 0,
+            Airplane: 40
+        };
+
+        function getBookingAmount(basePrice) {
+            const country = document.getElementById('chk-country')?.value || '';
+            const transportMethod = document.getElementById('chk-transport')?.value || '';
+            const destinationFee = countryPriceAdjustments[country] || 0;
+            const transportFee = transportPriceAdjustments[transportMethod] || 0;
+            return basePrice + 1.5 - 15 + destinationFee + transportFee;
+        }
+
+        function updateCheckoutSummary() {
+            if (!selectedTourForCheckout) return;
+
+            const basePrice = selectedTourForCheckout.price;
+            const country = document.getElementById('chk-country')?.value || '';
+            const transportMethod = document.getElementById('chk-transport')?.value || '';
+            const destinationFee = countryPriceAdjustments[country] || 0;
+            const transportFee = transportPriceAdjustments[transportMethod] || 0;
+            const total = basePrice + 1.5 - 15 + destinationFee + transportFee;
+
+            document.getElementById('checkout-price').innerText = `$${basePrice.toFixed(2)}`;
+            document.getElementById('checkout-destination-fee').innerText = `$${destinationFee.toFixed(2)}`;
+            document.getElementById('checkout-transport-fee').innerText = `$${transportFee.toFixed(2)}`;
+            document.getElementById('checkout-total').innerText = `$${total.toFixed(2)}`;
+        }
+
+        function onCountryChange() {
+            const countrySelect = document.getElementById('chk-country');
+            const regionSelect = document.getElementById('chk-region');
+            const country = countrySelect ? countrySelect.value : '';
+            regionSelect.innerHTML = '<option value="">Select region/province</option>';
+            regionSelect.disabled = true;
+            regionSelect.value = '';
+
+            if (!country || !destinationRegions[country]) return;
+
+            destinationRegions[country].forEach(region => {
+                const option = document.createElement('option');
+                option.value = region;
+                option.textContent = region;
+                regionSelect.appendChild(option);
+            });
+            regionSelect.disabled = false;
+            updateCheckoutSummary();
+        }
+
+        function resetDestinationFields() {
+            const countrySelect = document.getElementById('chk-country');
+            const regionSelect = document.getElementById('chk-region');
+            const transportSelect = document.getElementById('chk-transport');
+            if (countrySelect) countrySelect.value = '';
+            if (regionSelect) {
+                regionSelect.innerHTML = '<option value="">Select region/province</option>';
+                regionSelect.disabled = true;
+                regionSelect.value = '';
+            }
+            if (transportSelect) transportSelect.value = '';
+            updateCheckoutSummary();
+        }
+
+        function openCheckout(tourId) {
+            selectedTourForCheckout = activeTours.find(t => t.tour_id === tourId);
+            if(!selectedTourForCheckout) return;
+            
+            navigate('checkout');
+            
+            // Clear form to allow the user to enter their own details
+            document.getElementById('chk-name').value = '';
+            document.getElementById('chk-email').value = '';
+            document.getElementById('chk-phone').value = '';
+            resetDestinationFields();
+            
+            const today = new Date();
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const formattedDate = `${months[today.getMonth()]} ${today.getDate()}, ${today.getFullYear()} (Today)`;
+            document.getElementById('checkout-date').innerText = formattedDate;
+            
+            // Populate summary
+            document.getElementById('checkout-img').style.backgroundImage = `url('${getTourImage(selectedTourForCheckout.tour_name)}')`;
+            document.getElementById('checkout-title').innerText = selectedTourForCheckout.tour_name;
+            document.getElementById('checkout-price').innerText = `$${selectedTourForCheckout.price.toFixed(2)}`;
+            
+            updateCheckoutSummary();
+            
+            // Reset button
+            const btn = document.getElementById('btn-confirm-pay');
+            btn.innerHTML = 'Confirm & Pay';
+            btn.disabled = false;
+            btn.className = "w-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-200 transition cursor-pointer flex items-center justify-center gap-2";
+        }
+
+        async function submitBooking() {
+            if(!selectedTourForCheckout) return;
+            
+            const btn = document.getElementById('btn-confirm-pay');
+            btn.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Processing...';
+            btn.disabled = true;
+            lucide.createIcons();
+            
+            const paymentMethod = document.getElementById('payment-method').value;
+            const amount = getBookingAmount(selectedTourForCheckout.price);
+            const country = document.getElementById('chk-country').value;
+            const region = document.getElementById('chk-region').value;
+            const transportMethod = document.getElementById('chk-transport').value;
+
+            if (!country || !region || !transportMethod || !paymentMethod) {
+                alert('Please complete all fields: country, region/province, transportation method, and payment method.');
+                btn.innerHTML = 'Try Again';
+                btn.disabled = false;
+                return;
+            }
+            
+            // Simulate network delay
+            setTimeout(() => {
+                const customerNameInput = document.getElementById('chk-name').value;
+                const finalCustomerName = customerNameInput ? customerNameInput : `${currentUser.first_name} ${currentUser.last_name || ''}`;
+
+                const now = new Date();
+                const formattedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+                const newBooking = {
+                    booking_id: Math.floor(Math.random() * 900) + 100, // random ID
+                    customer_name: finalCustomerName,
+                    tour_name: selectedTourForCheckout.tour_name,
+                    amount: amount,
+                    status: 'CONFIRMED',
+                    travel_date: formattedDate,
+                    country: country,
+                    region_province: region,
+                    transportation_method: transportMethod,
+                    payment_method: paymentMethod
+                };
+
+                userBookings.unshift(newBooking); // add to top of bookings
+                localStorage.setItem('travelBookings', JSON.stringify(userBookings)); // Save locally
+
+                btn.className = "w-full bg-emerald-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-emerald-200 transition flex items-center justify-center gap-2";
+                btn.innerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5"></i> Booking Confirmed!';
+                lucide.createIcons();
+                
+                setTimeout(() => {
+                    renderBookings();
+                    navigate('bookings');
+                }, 800);
+            }, 600);
+        }
+
+        async function fetchBookings() {
+            try {
+                const storedBookings = localStorage.getItem('travelBookings');
+                if (storedBookings) {
+                    userBookings = JSON.parse(storedBookings);
+                    renderBookings();
+                    return;
+                }
+
+                // If no local storage exists, load the samples
+                const sampleBookings = [
+                    { booking_id: 101, tour_name: "Maldives Luxury Escape", status: "CONFIRMED", amount: 2499.00, travel_date: "2026-12-01", booking_date: "2026-06-05", customer_name: `${currentUser.first_name} ${currentUser.last_name}`, country: "Maldives", region_province: "Male", transportation_method: "Airplane", payment_method: "Credit Card", payment_status: 'Paid' },
+                    { booking_id: 102, tour_name: "Tokyo Cyberpunk Tour", status: "PENDING", amount: 1850.00, travel_date: "2026-11-20", booking_date: "2026-05-20", customer_name: `${currentUser.first_name} ${currentUser.last_name}`, country: "Japan", region_province: "Tokyo", transportation_method: "Airplane", payment_method: "PayPal", payment_status: 'Pending' },
+                    { booking_id: 104, tour_name: "Paris City of Light", status: "PAID", amount: 1200.00, travel_date: "2024-05-15", booking_date: "2024-01-10", customer_name: `${currentUser.first_name} ${currentUser.last_name}`, country: "France", region_province: "Île-de-France", transportation_method: "Airplane", payment_method: "Credit Card", payment_status: 'Paid' },
+                    { booking_id: 103, tour_name: "Swiss Alpine Adventure", status: "CANCELLED", amount: 3200.00, travel_date: "2026-08-10", booking_date: "2026-03-22", cancelled_at: "2026-03-25", customer_name: `${currentUser.first_name} ${currentUser.last_name}`, country: "Switzerland", region_province: "Zermatt", transportation_method: "Car", payment_method: "Bank Transfer", payment_status: 'Refunded' },
+                    { booking_id: 105, tour_name: "Dubai Desert Safari", status: "CANCELLED", amount: 950.00, travel_date: "2023-11-22", booking_date: "2023-04-01", cancelled_at: "2023-05-10", customer_name: `${currentUser.first_name} ${currentUser.last_name}`, country: "UAE", region_province: "Dubai", transportation_method: "Car", payment_method: "Credit Card", payment_status: 'Refunded' }
+                ];
+                
+                userBookings = sampleBookings.map(b => ({
+                    ...b,
+                    travel_date: b.travel_date || b.booking_date || new Date().toISOString().split('T')[0],
+                    payment_status: b.payment_status || ((b.status === 'PAID' || b.status === 'CONFIRMED') ? 'Paid' : 'Pending'),
+                    cancelled_at: b.cancelled_at || (b.status === 'CANCELLED' ? (b.booking_date || new Date().toISOString().split('T')[0]) : null),
+                    travelers: b.travelers || 1
+                }));
+                
+                localStorage.setItem('travelBookings', JSON.stringify(userBookings));
+                renderBookings();
+            } catch(e) { console.error("Error fetching bookings:", e); }
+        }
+
+        function switchBookingTab(tab) {
+            currentBookingTab = tab;
+            currentBookingPage = 1;
+            
+            // Update UI styles
+            ['active', 'past', 'cancelled'].forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                if (el) {
+                    if (t === tab) {
+                        el.className = "py-3 px-2 tab-active text-sm font-medium transition cursor-pointer";
+                    } else {
+                        el.className = "py-3 px-2 tab-inactive text-sm font-medium transition cursor-pointer";
+                    }
+                }
+            });
+            renderBookings();
+        }
+
+        function renderBookings() {
+            const list = document.getElementById('bookings-list');
+            list.innerHTML = '';
+            
+            // Filter by Status and Date
+            const allActive = userBookings.filter(b => b.status !== 'CANCELLED' && parseInt(b.travel_date?.split('-')[0] || "2026") >= 2026);
+            const allPast = userBookings.filter(b => b.status !== 'CANCELLED' && parseInt(b.travel_date?.split('-')[0] || "2026") < 2026);
+            const allCancelled = userBookings.filter(b => b.status === 'CANCELLED');
+            
+            let displayList = [];
+            if (currentBookingTab === 'active') displayList = allActive;
+            else if (currentBookingTab === 'past') displayList = allPast;
+            else if (currentBookingTab === 'cancelled') displayList = allCancelled;
+            
+            // Update badges
+            document.getElementById('booking-badge').innerText = allActive.length;
+            document.getElementById('prof-trip-count').innerText = allActive.length;
+            if(allActive.length > 0) document.getElementById('booking-badge').classList.remove('hide');
+            else document.getElementById('booking-badge').classList.add('hide');
+            
+            // Pagination
+            const totalPages = Math.ceil(displayList.length / BOOKINGS_PER_PAGE) || 1;
+            if (currentBookingPage > totalPages) currentBookingPage = totalPages;
+            
+            const startIdx = (currentBookingPage - 1) * BOOKINGS_PER_PAGE;
+            const endIdx = startIdx + BOOKINGS_PER_PAGE;
+            const paginatedList = displayList.slice(startIdx, endIdx);
+            
+            if (paginatedList.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-16 bg-white rounded-3xl border border-slate-100 border-dashed">
+                        <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
+                            <i data-lucide="calendar-x" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900">No bookings found</h3>
+                        <p class="text-slate-500 mt-1">There are no bookings in this category.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+            
+            paginatedList.forEach(b => {
+                const isPaid = b.status === 'PAID' || b.status === 'CONFIRMED';
+                const tagClass = isPaid ? 'bg-emerald-100 text-emerald-700' : 
+                                 b.status === 'CANCELLED' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700';
+                
+                list.innerHTML += `
+                    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden flex flex-col md:flex-row hover:shadow-md transition group mb-6">
+                        <div class="md:w-72 h-48 md:h-auto bg-cover bg-center relative" style="background-image: url('${getTourImage(b.tour_name)}');">
+                            <div class="absolute top-4 left-4 ${tagClass} text-[10px] font-bold px-3 py-1 rounded-full uppercase shadow-sm">
+                                ${b.status}
+                            </div>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="text-xl font-bold text-slate-900 mb-2">${b.tour_name}</h3>
+                                    <div class="flex items-center gap-4 text-sm text-slate-500 mb-4">
+                                        <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-4 h-4"></i> ${b.travel_date || 'TBD'}</span>
+                                        <span class="flex items-center gap-1"><i data-lucide="users" class="w-4 h-4"></i> 1 Adult</span>
+                                    </div>
+                                    <div class="flex flex-wrap gap-2 text-sm text-slate-500 mb-4">
+                                        <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-4 h-4"></i> ${b.region_province || '—'}, ${b.country || '—'}</span>
+                                        <span class="flex items-center gap-1"><i data-lucide="car" class="w-4 h-4"></i> ${b.transportation_method || '—'}</span>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-mono text-slate-400 bg-slate-50 px-2 py-1 rounded border border-slate-100">ID: TRP-${b.booking_id}</span>
+                            </div>
+                            
+                            ${(!isPaid && b.status !== 'CANCELLED') ? `
+                            <div class="bg-amber-50 border border-amber-100 text-amber-800 text-sm p-3 rounded-xl flex items-center gap-2 mb-4">
+                                <i data-lucide="info" class="w-4 h-4 text-amber-600"></i> Payment needs to be completed soon to secure your spot.
+                            </div>
+                            ` : ''}
+                            
+                            <div class="flex items-center justify-between border-t border-slate-50 pt-4 mt-auto">
+                                <div class="flex items-center gap-3">
+                                    ${(isPaid || b.status === 'CANCELLED') ? `
+                                        <span class="text-sm text-slate-500">Total:</span>
+                                        <span class="text-lg font-bold text-slate-900">$${b.amount ? b.amount.toFixed(2) : '0.00'}</span>
+                                    ` : `
+                                        <span class="text-sm text-slate-500">Balance Due:</span>
+                                        <span class="text-lg font-bold text-slate-900">$${b.amount ? b.amount.toFixed(2) : '0.00'}</span>
+                                    `}
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    ${currentBookingTab === 'active' ? `
+                                        <button onclick="cancelBooking(${b.booking_id})" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 font-medium text-sm rounded-xl transition cursor-pointer">Cancel Request</button>
+                                    ` : ''}
+                                    
+                                    ${b.status !== 'CANCELLED' && b.status !== 'PENDING' ? `
+                                        <button onclick="openTicketModal(${b.booking_id})" class="px-5 py-2 bg-indigo-700 hover:bg-indigo-800 text-white font-medium text-sm rounded-xl transition shadow-sm cursor-pointer">View Ticket</button>
+                                    ` : ''}
+                                    
+                                    ${b.status === 'PENDING' ? `
+                                        <button class="px-5 py-2 bg-indigo-700 hover:bg-indigo-800 text-white font-medium text-sm rounded-xl transition shadow-sm cursor-pointer">Complete Payment</button>
+                                    ` : ''}
+                                    
+                                    ${b.status === 'CANCELLED' ? `
+                                        <button onclick="openTicketModal(${b.booking_id})" class="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm rounded-xl transition shadow-sm cursor-pointer">View Info</button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            // Render Pagination
+            if (totalPages > 1) {
+                list.innerHTML += `
+                    <div class="flex items-center justify-center gap-4 mt-8 pt-6 border-t border-slate-100 w-full">
+                        <button onclick="changeBookingPage(-1)" ${currentBookingPage === 1 ? 'disabled' : ''} class="px-4 py-2 rounded-lg text-sm font-medium ${currentBookingPage === 1 ? 'bg-slate-50 text-slate-400 cursor-not-allowed' : 'bg-white text-indigo-600 hover:bg-indigo-50 border border-indigo-100 cursor-pointer transition'}">Previous</button>
+                        <span class="text-sm font-semibold text-slate-600">Page ${currentBookingPage} of ${totalPages}</span>
+                        <button onclick="changeBookingPage(1)" ${currentBookingPage === totalPages ? 'disabled' : ''} class="px-4 py-2 rounded-lg text-sm font-medium ${currentBookingPage === totalPages ? 'bg-slate-50 text-slate-400 cursor-not-allowed' : 'bg-white text-indigo-600 hover:bg-indigo-50 border border-indigo-100 cursor-pointer transition'}">Next</button>
+                    </div>
+                `;
+            }
+            
+            lucide.createIcons();
+        }
+
+        function changeBookingPage(dir) {
+            currentBookingPage += dir;
+            renderBookings();
+            window.scrollTo({ top: document.getElementById('view-bookings').offsetTop - 50, behavior: 'smooth' });
+        }
+
+        function setBookingPage(page) {
+            currentBookingPage = page;
+            renderBookings();
+            window.scrollTo({ top: document.getElementById('view-bookings').offsetTop - 50, behavior: 'smooth' });
+        }
+
+        function cancelBooking(id) {
+            if(!confirm("Are you sure you want to cancel this booking?")) return;
+            const booking = userBookings.find(b => b.booking_id === id);
+            if (!booking) return;
+
+            booking.status = 'CANCELLED';
+            booking.cancelled_at = new Date().toISOString().split('T')[0];
+            booking.payment_status = 'Refunded';
+            
+            localStorage.setItem('travelBookings', JSON.stringify(userBookings)); // Save locally
+            
+            alert('Booking has been successfully cancelled.');
+            switchBookingTab('cancelled');
+        }
+
+        function openTicketModal(id) {
+            const booking = userBookings.find(b => b.booking_id === id);
+            if (!booking) return;
+            
+            document.getElementById('ticket-id').innerText = `TRP-${booking.booking_id}`;
+            document.getElementById('ticket-tour-name').innerText = booking.tour_name;
+            document.getElementById('ticket-passenger').innerText = booking.customer_name || `${currentUser.first_name} ${currentUser.last_name || ''}`;
+            document.getElementById('ticket-dates').innerText = booking.travel_date || booking.booking_date || 'TBD';
+            
+            document.getElementById('ticket-destination').innerText = booking.country || '—';
+            document.getElementById('ticket-region').innerText = booking.region_province || '—';
+            document.getElementById('ticket-transport').innerText = booking.transportation_method || '—';
+            document.getElementById('ticket-payment').innerText = booking.payment_method || '—';
+            document.getElementById('ticket-travelers').innerText = `${booking.travelers || 1} Traveler${(booking.travelers || 1) > 1 ? 's' : ''}`;
+            
+            const cancelBadge = document.getElementById('ticket-cancel-badge');
+            document.getElementById('ticket-status').innerText = booking.status || 'Unknown';
+            document.getElementById('ticket-amount').innerText = `$${booking.amount ? booking.amount.toFixed(2) : '0.00'}`;
+            
+            // Apply status colors to status text
+            const statusEl = document.getElementById('ticket-status');
+            statusEl.className = "font-bold text-sm " + (
+                booking.status === 'PAID' || booking.status === 'CONFIRMED' ? 'text-emerald-600' :
+                booking.status === 'CANCELLED' ? 'text-rose-600' : 'text-amber-600'
+            );
+
+            if (booking.status === 'CANCELLED') {
+                cancelBadge.classList.remove('hidden');
+            } else {
+                cancelBadge.classList.add('hidden');
+            }
+            
+            document.getElementById('ticket-modal').classList.remove('hide');
+            lucide.createIcons();
+        }
+
+        function closeTicketModal() {
+            document.getElementById('ticket-modal').classList.add('hide');
+        }
+
+        // Feedback Functions
+        function loadFeedbackTours() {
+            const select = document.getElementById('feedback-tour');
+            select.innerHTML = '<option value="">Choose a tour to review</option>';
+            activeTours.forEach(tour => {
+                const option = document.createElement('option');
+                option.value = tour.tour_id;
+                option.textContent = tour.tour_name;
+                select.appendChild(option);
+            });
+        }
+
+        async function submitFeedback(e) {
+            e.preventDefault();
+            
+            const tourId = document.getElementById('feedback-tour').value;
+            const rating = document.querySelector('input[name="feedback-rating"]:checked')?.value;
+            const feedbackText = document.getElementById('feedback-text').value;
+            
+            if (!tourId || !rating || !feedbackText || feedbackText.length < 10) {
+                const errDiv = document.getElementById('feedback-error');
+                errDiv.innerText = 'Please fill all fields. Feedback must be at least 10 characters.';
+                errDiv.classList.remove('hide');
+                return;
+            }
+            
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Submitting...';
+            btn.disabled = true;
+            lucide.createIcons();
+            
+            try {
+                const selectedTour = activeTours.find(t => t.tour_id == tourId);
+                const payload = {
+                    customer_id: currentUser.customer_id,
+                    customer_name: `${currentUser.first_name} ${currentUser.last_name || 'N/A'}`,
+                    email: currentUser.email,
+                    tour_id: tourId,
+                    tour_name: selectedTour?.tour_name || 'Unknown Tour',
+                    rating: parseInt(rating),
+                    feedback_text: feedbackText,
+                    feedback_date: new Date().toISOString()
+                };
+                
+                // Simulate network request
+                await new Promise(resolve => setTimeout(resolve, 600));
+                
+                // Show success message
+                document.getElementById('feedback-error').classList.add('hide');
+                document.getElementById('feedback-success').classList.remove('hide');
+                document.getElementById('success-text').innerText = 'Thank you! Your feedback has been submitted.';
+                
+                // Store locally
+                if (!window.localFeedback) window.localFeedback = [];
+                window.localFeedback.unshift({
+                    id: Math.floor(Math.random() * 10000),
+                    tour_name: selectedTour?.tour_name || 'Unknown Tour',
+                    rating: parseInt(rating),
+                    feedback_text: feedbackText,
+                    customer_name: currentUser.first_name,
+                    feedback_date: new Date().toLocaleDateString()
+                });
+                
+                // Reset form
+                setTimeout(() => {
+                    document.getElementById('feedback-form').reset();
+                    document.getElementById('feedback-success').classList.add('hide');
+                    btn.innerHTML = '<i data-lucide="send" class="w-5 h-5"></i> Submit Feedback';
+                    btn.disabled = false;
+                    renderFeedback();
+                }, 1500);
+                
+            } catch (err) {
+                const errDiv = document.getElementById('feedback-error');
+                errDiv.innerText = err.message;
+                errDiv.classList.remove('hide');
+                btn.innerHTML = '<i data-lucide="send" class="w-5 h-5"></i> Submit Feedback';
+                btn.disabled = false;
+            }
+        }
+
+        function renderFeedback() {
+            const list = document.getElementById('feedback-list');
+            
+            if (!window.localFeedback || window.localFeedback.length === 0) {
+                list.innerHTML = '<p class="text-slate-500 text-center py-8">No feedback yet. Be the first to share your experience!</p>';
+                return;
+            }
+            
+            list.innerHTML = window.localFeedback.map(fb => {
+                const stars = Array(5).fill('⭐').map((star, i) => 
+                    i < fb.rating ? star : '☆'
+                ).join('');
+                
+                return `
+                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h4 class="font-semibold text-slate-900">${fb.tour_name}</h4>
+                                <p class="text-xs text-slate-500 mt-1">by ${fb.customer_name} • ${fb.feedback_date}</p>
+                            </div>
+                            <span class="text-sm font-semibold text-yellow-600">${stars}</span>
+                        </div>
+                        <p class="text-sm text-slate-700">${fb.feedback_text}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
